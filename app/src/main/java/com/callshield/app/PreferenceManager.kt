@@ -4,7 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class PreferenceManager(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("CallShieldPrefs", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences("CallShieldPrefs", Context.MODE_PRIVATE)
 
     var isAutoDetectEnabled: Boolean
         get() = prefs.getBoolean("auto_detect", true)
@@ -17,4 +18,8 @@ class PreferenceManager(context: Context) {
     var isUpdatesEnabled: Boolean
         get() = prefs.getBoolean("updates_enabled", true)
         set(value) = prefs.edit().putBoolean("updates_enabled", value).apply()
+
+    var audioSource: Int
+        get() = prefs.getInt("audio_source", 1)
+        set(value) = prefs.edit().putInt("audio_source", value).apply()
 }

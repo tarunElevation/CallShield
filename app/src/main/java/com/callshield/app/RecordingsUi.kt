@@ -66,7 +66,7 @@ private fun loadRecs(ctx: Context): List<Rec> {
                 }
             }
         } catch (_: Exception) {}
-        val parts = listOf(sub, kind, if (dur > 0) fmt(dur.toInt()) else "", "${f.length() / 1024} KB")
+        val parts = listOf(sub, kind, if (dur > 0) fmt(dur.toInt()) else "", "${f.length() / 1024} KB", if (amp >= 0) "level $amp" else "")
             .filter { it.isNotEmpty() }
         Rec(f, title, df.format(Date(start)), parts.joinToString(" • "), amp in 0..199)
     }

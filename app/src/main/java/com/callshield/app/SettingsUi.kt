@@ -31,6 +31,7 @@ fun SettingsScreen() {
     Text("Settings", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     UpdateCard()
+    SourceCard()
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = SCard),

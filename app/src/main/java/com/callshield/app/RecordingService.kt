@@ -120,7 +120,7 @@ class RecordingService : Service() {
             val r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this)
             else MediaRecorder()
             r.apply {
-                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setAudioSource(PreferenceManager(this@RecordingService).audioSource)
                 setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
                 setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
                 setOutputFile(file.absolutePath)
