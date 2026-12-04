@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +27,7 @@ private fun accessibilityOn(ctx: Context): Boolean {
 
 @Composable
 fun SettingsScreen() {
+  Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
     val ctx = LocalContext.current
     var on by remember { mutableStateOf(accessibilityOn(ctx)) }
 
@@ -57,4 +60,5 @@ fun SettingsScreen() {
             }
         }
     }
+}
 }
