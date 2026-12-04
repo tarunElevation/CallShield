@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val ksPath: String? = System.getenv("KEYSTORE_PATH")
+val ksPass: String? = System.getenv("KEYSTORE_PASS")
+val vCode: Int = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.callshield.app"
     compileSdk = 36
@@ -12,8 +16,25 @@ android {
         applicationId = "com.callshield.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = vCode
+        versionName = "1.0.$vCode"
+    }
+
+    signingConfigs {
+        if (ksPath != null && ksPass != null && file(ksPath).exists()) {
+            create("shared") {
+                storeFile = file(ksPath)
+                storePassword = ksPass
+                keyAlias = "callshield"
+                keyPassword = ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfigs.findByName("shared")?.let { signingConfig = it }
+        }
     }
 
     buildFeatures {

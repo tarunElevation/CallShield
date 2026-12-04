@@ -162,7 +162,7 @@ fun HomeScreen() {
         beep = on
         prefs.isBeepEnabled = on
     }
-    FeatureCard("Universal Updates", "Check for new versions from GitHub.")
+    UpdateCard()
 }
 
 @Composable
