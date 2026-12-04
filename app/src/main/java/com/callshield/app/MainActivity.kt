@@ -89,7 +89,7 @@ fun CallShieldApp() {
                 Spacer(Modifier.height(24.dp))
                 when (selected) {
                     0 -> HomeScreen()
-                    1 -> RecordingsList()
+                    1 -> RecordingsTabs()
                     2 -> SettingsScreen()
                     3 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
                 }
@@ -205,7 +205,7 @@ fun FeatureCard(title: String, description: String) {
 }
 
 @Composable
-fun RecordingsScreen() {
+fun OldRecordingsUnused() {
     val ctx = LocalContext.current
     fun load(): List<File> =
         File(ctx.getExternalFilesDir(null), "recordings").listFiles()

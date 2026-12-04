@@ -38,9 +38,10 @@ private fun fmt(ms: Int): String {
     return "%d:%02d".format(s / 60, s % 60)
 }
 
-private fun loadRecs(ctx: Context): List<Rec> {
-    val dir = File(ctx.getExternalFilesDir(null), "recordings")
-    val files = dir.listFiles { f -> f.extension == "m4a" }?.sortedByDescending { it.name }
+private fun loadRecs(ctx: Context, app: String, kind: String): List<Rec> {
+    val base = File(ctx.getExternalFilesDir(null), "recordings")
+    val dir = if (app == "Calls" && kind == "Audio") base else File(base, "$app/$kind")
+    val files = dir.listFiles { f -> f.extension == "m4a" || f.extension == "mp4" }?.sortedByDescending { it.name }
         ?: return emptyList()
     val df = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
     return files.map { f ->
@@ -73,9 +74,9 @@ private fun loadRecs(ctx: Context): List<Rec> {
 }
 
 @Composable
-fun RecordingsList() {
+fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
     val ctx = LocalContext.current
-    var recs by remember { mutableStateOf(loadRecs(ctx)) }
+    var recs by remember { mutableStateOf(loadRecs(ctx, app, kind)) }
     var playing by remember { mutableStateOf<String?>(null) }
     var pos by remember { mutableIntStateOf(0) }
     var dur by remember { mutableIntStateOf(0) }
@@ -112,7 +113,7 @@ fun RecordingsList() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Recordings", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { recs = loadRecs(ctx) }) { Text("REFRESH", color = RAccent) }
+        TextButton(onClick = { recs = loadRecs(ctx, app, kind) }) { Text("REFRESH", color = RAccent) }
     }
     Spacer(Modifier.height(12.dp))
     if (recs.isEmpty()) {
