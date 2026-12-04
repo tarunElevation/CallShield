@@ -37,7 +37,7 @@ private val Accent = Color(0xFF43D9A3)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { CallShieldApp() }
+        setContent { CallShieldApp(); UpdatePopup() }
     }
 }
 
