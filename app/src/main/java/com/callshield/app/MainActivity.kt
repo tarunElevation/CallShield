@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private fun requiredPerms(): Array<String> {
-    val l = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE)
+    val l = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
     if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS)
     return l.toTypedArray()
 }
@@ -89,8 +89,8 @@ fun CallShieldApp() {
                 Spacer(Modifier.height(24.dp))
                 when (selected) {
                     0 -> HomeScreen()
-                    1 -> RecordingsScreen()
-                    2 -> InfoScreen("Settings", "Use the switches on the Home screen to control detection and the beep.")
+                    1 -> RecordingsList()
+                    2 -> SettingsScreen()
                     3 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
                 }
             }
@@ -162,7 +162,6 @@ fun HomeScreen() {
         beep = on
         prefs.isBeepEnabled = on
     }
-    UpdateCard()
 }
 
 @Composable

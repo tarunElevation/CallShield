@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cs_accessibility_desc">Lets CallShield keep microphone access during calls. It does not read your screen.</string>
+</resources>
