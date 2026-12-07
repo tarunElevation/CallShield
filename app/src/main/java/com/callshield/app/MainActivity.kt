@@ -10,6 +10,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -104,6 +105,8 @@ private fun stopMonitor(ctx: Context) {
 @Composable
 fun CallShieldApp() {
     var selected by remember { mutableIntStateOf(0) }
+    var showSettings by remember { mutableStateOf(false) }
+    BackHandler(enabled = showSettings) { showSettings = false }
     MaterialTheme(colorScheme = darkColorScheme(background = Background, surface = CardColor, primary = Accent)) {
         Scaffold(
             containerColor = Background,
@@ -112,13 +115,12 @@ fun CallShieldApp() {
                     val items = listOf(
                         "Home" to Icons.Default.Home,
                         "Recordings" to Icons.Default.Mic,
-                        "Settings" to Icons.Default.Settings,
                         "About" to Icons.Default.Info
                     )
                     items.forEachIndexed { index, item ->
                         NavigationBarItem(
                             selected = selected == index,
-                            onClick = { selected = index },
+                            onClick = { selected = index; showSettings = false },
                             icon = { Icon(item.second, contentDescription = item.first) },
                             label = { Text(item.first) }
                         )
@@ -127,13 +129,18 @@ fun CallShieldApp() {
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().background(Background).padding(padding).padding(22.dp)) {
-                Text("CALLSHIELD", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("CALLSHIELD", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { showSettings = !showSettings }) {
+                        Icon(Icons.Default.Settings, "Settings", tint = if (showSettings) Accent else Color.White)
+                    }
+                }
                 Spacer(Modifier.height(24.dp))
-                when (selected) {
+                if (showSettings) SettingsPanel() else when (selected) {
                     0 -> Column(Modifier.verticalScroll(rememberScrollState())) { HomeScreen() }
                     1 -> RecordingsTabs()
-                    2 -> SettingsScreen()
-                    3 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
+                    2 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
                 }
             }
         }
@@ -191,7 +198,6 @@ fun HomeScreen() {
     Spacer(Modifier.height(18.dp))
     var showGuide by remember { mutableStateOf(false) }
     if (showGuide) ShizukuGuide { showGuide = false }
-    TextButton(onClick = { showGuide = true }) { Text("Two-way recording setup", color = Accent) }
     SwitchCard("Automatic Call Detection", "Detect incoming and outgoing calls.", autoDetect && granted) { on ->
         if (on) {
             if (!ShizukuSetup.ready()) showGuide = true
@@ -203,10 +209,6 @@ fun HomeScreen() {
             prefs.isAutoDetectEnabled = false
             stopMonitor(ctx)
         }
-    }
-    SwitchCard("Audible Recording Beep", "Notify participants when recording begins.", beep) { on ->
-        beep = on
-        prefs.isBeepEnabled = on
     }
 }
 
@@ -333,4 +335,23 @@ fun InfoScreen(title: String, description: String) {
     Text(title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     Text(description, color = Color.LightGray, fontSize = 15.sp)
+}
+
+@Composable
+fun SettingsPanel() {
+    val ctx = LocalContext.current
+    val prefs = remember { PreferenceManager(ctx) }
+    var beep by remember { mutableStateOf(prefs.isBeepEnabled) }
+    var showGuide by remember { mutableStateOf(false) }
+    if (showGuide) ShizukuGuide { showGuide = false }
+    Column {
+        Text("⚙️ Settings", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        SwitchCard("🔔 Audible Recording Beep", "Notify participants when recording begins.", beep) { on ->
+            beep = on
+            prefs.isBeepEnabled = on
+        }
+        TextButton(onClick = { showGuide = true }) { Text("🎙️ Two-way recording setup", color = Accent) }
+        SettingsScreen()
+    }
 }
