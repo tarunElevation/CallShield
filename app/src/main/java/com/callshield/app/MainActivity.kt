@@ -42,7 +42,7 @@ private val Accent = Color(0xFF43D9A3)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { if (locked) LockScreen { unlock() } else { CallShieldApp(); UpdatePopup() } }
+        setContent { CallShieldTheme { if (locked) LockScreen { unlock() } else { CallShieldApp(); UpdatePopup() } } }
         Library.cleanOld(this)
         locked = PreferenceManager(this).appLock
         if (locked) unlock()
@@ -363,4 +363,12 @@ fun SettingsPanel() {
         TextButton(onClick = { showGuide = true }) { Text("🎙️ Two-way recording setup", color = Accent) }
         SettingsScreen()
     }
+}
+
+@Composable
+fun CallShieldTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(background = Background, surface = CardColor, primary = Accent),
+        content = content
+    )
 }
