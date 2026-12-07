@@ -72,8 +72,8 @@ fun UpdateCard() {
                 val link = url
                 if (link != null) {
                     TextButton(onClick = {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }) { Text("DOWNLOAD", color = UAccent) }
+                        scope.launch { ApkUpdater.install(ctx, link) { msg = it } }
+                    }) { Text("INSTALL", color = UAccent) }
                 }
             }
         }

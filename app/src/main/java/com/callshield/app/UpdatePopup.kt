@@ -1,40 +1,38 @@
 package com.callshield.app
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
 fun UpdatePopup() {
     val ctx = LocalContext.current
     val prefs = remember { PreferenceManager(ctx) }
-    var tag by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf<String?>(null) }
+    var title by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("Install it now?") }
 
     LaunchedEffect(Unit) {
         if (prefs.isUpdatesEnabled) {
             val r = withContext(Dispatchers.IO) { UpdateChecker.check(ctx) }
-            if (r.newer) { tag = r.tag; url = r.url }
+            if (r.newer) { title = "New update available (${r.tag})"; url = r.url }
         }
     }
 
     val link = url
     if (link != null) {
         AlertDialog(
-            onDismissRequest = { url = null },
-            title = { Text("नया अपडेट आया है ($tag)") },
-            text = { Text("अभी अपडेट करें?") },
+            onDismissRequest = { },
+            title = { Text(title) },
+            text = { Text(msg) },
             confirmButton = {
-                TextButton(onClick = {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    url = null
-                }) { Text("UPDATE") }
+                TextButton(onClick = { scope.launch { ApkUpdater.install(ctx, link) { msg = it } } }) { Text("UPDATE") }
             },
-            dismissButton = { TextButton(onClick = { url = null }) { Text("बाद में") } }
+            dismissButton = { TextButton(onClick = { url = null }) { Text("LATER") } }
         )
     }
 }
