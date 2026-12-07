@@ -218,7 +218,10 @@ class RecordingService : Service() {
                     }
                 }
             }
-            File(file.parentFile, file.nameWithoutExtension + ".json").writeText(j.toString())
+            val meta = File(file.parentFile, file.nameWithoutExtension + ".json")
+            if (Library.isExcluded(this, j.optString("number"))) file.delete()
+            else meta.writeText(j.toString())
+            Library.cleanOld(this)
         } catch (e: Exception) {
             e.printStackTrace()
         }

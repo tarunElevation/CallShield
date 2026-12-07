@@ -39,7 +39,47 @@ private val Accent = Color(0xFF43D9A3)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { CallShieldApp(); UpdatePopup() }
+        setContent { if (locked) LockScreen { unlock() } else { CallShieldApp(); UpdatePopup() } }
+        Library.cleanOld(this)
+        locked = PreferenceManager(this).appLock
+        if (locked) unlock()
+    }
+
+    private var locked by mutableStateOf(false)
+    private var asking = false
+
+    override fun onStop() {
+        super.onStop()
+        if (!asking && PreferenceManager(this).appLock) locked = true
+    }
+
+    @Suppress("DEPRECATION")
+    private fun unlock() {
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        if (!km.isDeviceSecure) { locked = false; return }
+        if (asking) return
+        asking = true
+        if (Build.VERSION.SDK_INT >= 30) {
+            val auth = android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            android.hardware.biometrics.BiometricPrompt.Builder(this)
+                .setTitle("Unlock CallShield").setAllowedAuthenticators(auth).build()
+                .authenticate(android.os.CancellationSignal(), mainExecutor,
+                    object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(r: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) {
+                            asking = false; locked = false
+                        }
+                        override fun onAuthenticationError(code: Int, msg: CharSequence?) { asking = false }
+                    })
+        } else {
+            startActivityForResult(km.createConfirmDeviceCredentialIntent("Unlock CallShield", null), 7)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7) { asking = false; if (resultCode == RESULT_OK) locked = false }
     }
 }
 

@@ -33,6 +33,18 @@ class PreferenceManager(context: Context) {
         if (amp < 200) audioSource = recommended()
     }
 
+    var appLock: Boolean
+        get() = prefs.getBoolean("app_lock", false)
+        set(v) = prefs.edit().putBoolean("app_lock", v).apply()
+
+    var keepDays: Int
+        get() = prefs.getInt("keep_days", 0)
+        set(v) = prefs.edit().putInt("keep_days", v).apply()
+
+    var excluded: String
+        get() = prefs.getString("excluded", "") ?: ""
+        set(v) = prefs.edit().putString("excluded", v).apply()
+
     var audioSource: Int
         get() = prefs.getInt("audio_source", 6)
         set(value) = prefs.edit().putInt("audio_source", value).apply()
