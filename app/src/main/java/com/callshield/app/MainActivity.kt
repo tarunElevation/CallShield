@@ -13,6 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -122,13 +124,17 @@ fun CallShieldApp() {
                             selected = selected == index,
                             onClick = { selected = index; showSettings = false },
                             icon = { Icon(item.second, contentDescription = item.first) },
-                            label = { Text(item.first) }
+                            label = { Text(item.first) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Accent.copy(alpha = 0.2f),
+                                selectedIconColor = Accent, selectedTextColor = Accent,
+                                unselectedIconColor = Color.Gray, unselectedTextColor = Color.Gray)
                         )
                     }
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().background(Background).padding(padding).padding(22.dp)) {
+            Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF12203A), Background))).padding(padding).padding(22.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("CALLSHIELD", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                     Spacer(Modifier.weight(1f))
@@ -178,10 +184,11 @@ fun HomeScreen() {
 
     Card(
         colors = CardDefaults.cardColors(containerColor = CardColor),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(1.dp, Accent.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(22.dp)) {
+        Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF1D3350), CardColor))).padding(24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Shield, null, tint = Accent, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(12.dp))
@@ -217,7 +224,8 @@ fun SwitchCard(title: String, description: String, checked: Boolean, onChange: (
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = CardColor),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, Color(0xFF263A52))
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -239,7 +247,8 @@ fun FeatureCard(title: String, description: String) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = CardColor),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, Color(0xFF263A52))
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

@@ -81,7 +81,12 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
             val j = Library.meta(f)
             val fav = j.optBoolean("fav")
             val silent = j.optInt("maxAmp", -1) in 0..199
-            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF151E2B)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF263A52))
+            ) {
                 Column(Modifier.padding(12.dp)) {
                     Text((if (fav) "★ " else "") + title, style = MaterialTheme.typography.titleMedium)
                     Text("$date • ${f.length() / 1024} KB" + if (silent) " • Silent" else "")

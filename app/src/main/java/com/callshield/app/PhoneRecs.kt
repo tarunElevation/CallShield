@@ -100,7 +100,12 @@ fun PhoneRecordings() {
         if (tree != null && list.isEmpty()) Text("No recordings found.")
         LazyColumn(Modifier.fillMaxSize()) {
             items(list, key = { it.uri.toString() }) { r ->
-                Card(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                Card(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF151E2B)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF263A52))
+            ) {
                     Column(Modifier.padding(12.dp)) {
                         Text(r.name, style = MaterialTheme.typography.titleMedium)
                         Text("${df.format(Date(r.time))} • ${r.size / 1024} KB")
