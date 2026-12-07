@@ -5,6 +5,7 @@ import android.app.*
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
@@ -42,6 +43,17 @@ class RecordingService : Service() {
         }
     }
 
+    private var voip: String? = null
+    private var cellActive = false
+    private val watch = object : Runnable {
+        override fun run() {
+            val inComm = getSystemService(AudioManager::class.java).mode == AudioManager.MODE_IN_COMMUNICATION
+            if (!cellActive && inComm && recorder == null) startRecording(CallAccessibilityService.lastApp)
+            else if (voip != null && !inComm) stopRecording()
+            handler.postDelayed(this, 1000)
+        }
+    }
+
     private val legacyCb by lazy {
         object : PhoneStateListener() {
             override fun onCallStateChanged(state: Int, phoneNumber: String?) = handleState(state)
@@ -58,10 +70,15 @@ class RecordingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
         val note = buildNotification("Listening for calls")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-            startForeground(NOTIF_ID, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        else
-            startForeground(NOTIF_ID, note)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                startForeground(NOTIF_ID, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            else startForeground(NOTIF_ID, note)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         if (intent?.action == ACTION_STOP) {
             PreferenceManager(this).isAutoDetectEnabled = false
@@ -71,6 +88,8 @@ class RecordingService : Service() {
             return START_NOT_STICKY
         }
         register()
+        handler.removeCallbacks(watch)
+        handler.post(watch)
         return START_STICKY
     }
 
@@ -105,28 +124,41 @@ class RecordingService : Service() {
     }
 
     private fun handleState(state: Int) {
+        cellActive = state != TelephonyManager.CALL_STATE_IDLE
         when (state) {
-            TelephonyManager.CALL_STATE_OFFHOOK -> if (recorder == null) startRecording()
-            TelephonyManager.CALL_STATE_IDLE -> stopRecording()
+            TelephonyManager.CALL_STATE_OFFHOOK -> {
+                if (voip != null) stopRecording()
+                if (recorder == null) startRecording()
+            }
+            TelephonyManager.CALL_STATE_IDLE -> if (voip == null) stopRecording()
         }
     }
 
-    private fun startRecording() {
+    private fun startRecording(app: String? = null) {
         if (PreferenceManager(this).isBeepEnabled) BeepPlayer.play(this)
         try {
-            val dir = File(getExternalFilesDir(null), "recordings").apply { mkdirs() }
+            val root = File(getExternalFilesDir(null), "recordings")
+            val dir = (if (app == null) root else File(root, "$app/Audio")).apply { mkdirs() }
             val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val file = File(dir, "call_$ts.m4a")
-            val r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this)
-            else MediaRecorder()
-            r.apply {
-                setAudioSource(PreferenceManager(this@RecordingService).audioSource)
-                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                setOutputFile(file.absolutePath)
-                prepare()
-                start()
+            var made: MediaRecorder? = null
+            for (src in listOf(PreferenceManager(this).audioSource, 6, 1, 7).distinct()) {
+                val m = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
+                try {
+                    m.setAudioSource(src)
+                    m.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                    m.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                    m.setAudioEncodingBitRate(96000)
+                    m.setAudioSamplingRate(44100)
+                    m.setOutputFile(file.absolutePath)
+                    m.prepare()
+                    m.start()
+                    made = m
+                    break
+                } catch (e: Exception) { m.release() }
             }
+            val r = made ?: throw IllegalStateException("no audio source")
+            voip = app
             recorder = r
             currentFile = file
             startWall = System.currentTimeMillis()
@@ -149,6 +181,8 @@ class RecordingService : Service() {
         try { r.stop() } catch (_: Exception) {}
         try { r.release() } catch (_: Exception) {}
         recorder = null
+        val app = voip
+        voip = null
         val file = currentFile
         val start = startWall
         val dur = SystemClock.elapsedRealtime() - startElapsed
@@ -157,15 +191,16 @@ class RecordingService : Service() {
         if (file != null) {
             Thread {
                 Thread.sleep(1500)
-                saveMeta(file, start, dur, amp)
+                saveMeta(file, start, dur, amp, app)
             }.start()
         }
     }
 
-    private fun saveMeta(file: File, start: Long, dur: Long, amp: Int) {
+    private fun saveMeta(file: File, start: Long, dur: Long, amp: Int, app: String?) {
         val j = JSONObject().put("start", start).put("durationMs", dur).put("maxAmp", amp)
         try {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG)
+            if (app != null) j.put("name", "$app call")
+            if (app == null && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG)
                 == PackageManager.PERMISSION_GRANTED
             ) {
                 contentResolver.query(
@@ -187,6 +222,7 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(watch)
         stopRecording()
         unregister()
         super.onDestroy()

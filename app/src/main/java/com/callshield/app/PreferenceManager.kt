@@ -20,6 +20,6 @@ class PreferenceManager(context: Context) {
         set(value) = prefs.edit().putBoolean("updates_enabled", value).apply()
 
     var audioSource: Int
-        get() = prefs.getInt("audio_source", 1)
+        get() = prefs.getInt("audio_source", 6)
         set(value) = prefs.edit().putInt("audio_source", value).apply()
 }

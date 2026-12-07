@@ -12,6 +12,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -88,7 +90,7 @@ fun CallShieldApp() {
                 Text("CALLSHIELD", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Spacer(Modifier.height(24.dp))
                 when (selected) {
-                    0 -> HomeScreen()
+                    0 -> Column(Modifier.verticalScroll(rememberScrollState())) { HomeScreen() }
                     1 -> RecordingsTabs()
                     2 -> SettingsScreen()
                     3 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
