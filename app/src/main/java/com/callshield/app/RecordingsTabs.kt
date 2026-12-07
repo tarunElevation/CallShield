@@ -1,6 +1,9 @@
 package com.callshield.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -33,13 +36,16 @@ private fun AppChip(name: String, sel: Boolean, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable { onClick() }.padding(end = 16.dp)
     ) {
+        val ctx = LocalContext.current
+        val pk = mapOf("WhatsApp" to "com.whatsapp", "Telegram" to "org.telegram.messenger", "Instagram" to "com.instagram.android")
+        val bmp = remember(name) { pk[name]?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null } } }
+        val em = mapOf("Calls" to "📞", "Phone" to "📱", "WhatsApp" to "💬", "Telegram" to "✈️", "Instagram" to "📸")
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(if (sel) TAccent else TCard),
+            Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else TCard),
             contentAlignment = Alignment.Center
         ) {
-            val c = if (sel) Color.Black else Color.White
-            if (name == "Calls") Icon(Icons.Filled.Call, null, tint = c)
-            else Text(name.take(1), color = c, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            if (bmp != null) Image(bmp, null, Modifier.size(36.dp).clip(CircleShape))
+            else Text(em[name] ?: name.take(1), fontSize = 22.sp)
         }
         Text(name, color = if (sel) TAccent else Color.LightGray, fontSize = 12.sp)
     }
@@ -53,14 +59,14 @@ fun RecordingsTabs() {
         val found = root.listFiles()?.filter {
             it.isDirectory && it.name != "Calls" && (hasRecs(File(it, "Audio")) || hasRecs(File(it, "Video")))
         }?.map { it.name } ?: emptyList()
-        listOf("Calls", "Phone") + found.sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
+        listOf("Calls", "Phone") + (order + found).distinct().sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
     }
     var app by remember { mutableStateOf("Calls") }
     var kind by remember { mutableStateOf("Audio") }
     val kinds = if (app == "Phone") listOf("Audio") else listOf("Audio", "Video").filter {
         hasRecs(File(root, "$app/$it")) || (app == "Calls" && it == "Audio")
     }
-    val k = if (kind in kinds) kind else kinds.first()
+    val k = if (kind in kinds) kind else (kinds.firstOrNull() ?: "Audio")
 
     Column {
         Row(Modifier.horizontalScroll(rememberScrollState())) {
