@@ -66,7 +66,7 @@ fun UpdateCard() {
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Text(msg, color = Color.LightGray, fontSize = 13.sp)
+            UpdateProgress(msg, Color.LightGray)
             Row {
                 TextButton(onClick = { runCheck() }) { Text("CHECK NOW", color = UAccent) }
                 val link = url

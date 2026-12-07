@@ -28,7 +28,7 @@ fun UpdatePopup() {
         AlertDialog(
             onDismissRequest = { },
             title = { Text(title) },
-            text = { Text(msg) },
+            text = { UpdateProgress(msg) },
             confirmButton = {
                 TextButton(onClick = { scope.launch { ApkUpdater.install(ctx, link) { msg = it } } }) { Text("UPDATE") }
             },
