@@ -19,6 +19,20 @@ class PreferenceManager(context: Context) {
         get() = prefs.getBoolean("updates_enabled", true)
         set(value) = prefs.edit().putBoolean("updates_enabled", value).apply()
 
+    fun level(src: Int): Int = prefs.getInt("level_$src", -1)
+
+    fun recommended(): Int {
+        val order = listOf(6, 1, 7, 5, 9)
+        val best = order.filter { level(it) >= 200 }.maxByOrNull { level(it) }
+        return best ?: order.firstOrNull { level(it) < 0 } ?: 6
+    }
+
+    // A silent call switches to the next source to try.
+    fun saveLevel(src: Int, amp: Int) {
+        prefs.edit().putInt("level_$src", amp).apply()
+        if (amp < 200) audioSource = recommended()
+    }
+
     var audioSource: Int
         get() = prefs.getInt("audio_source", 6)
         set(value) = prefs.edit().putInt("audio_source", value).apply()

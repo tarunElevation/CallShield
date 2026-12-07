@@ -44,6 +44,7 @@ class RecordingService : Service() {
     }
 
     private var voip: String? = null
+    private var usedSrc = 6
     private var cellActive = false
     private val watch = object : Runnable {
         override fun run() {
@@ -154,6 +155,7 @@ class RecordingService : Service() {
                     m.prepare()
                     m.start()
                     made = m
+                    usedSrc = src
                     break
                 } catch (e: Exception) { m.release() }
             }
@@ -187,6 +189,7 @@ class RecordingService : Service() {
         val start = startWall
         val dur = SystemClock.elapsedRealtime() - startElapsed
         val amp = maxAmp
+        if (dur > 8000) PreferenceManager(this).saveLevel(usedSrc, amp)
         updateNotification("Listening for calls")
         if (file != null) {
             Thread {

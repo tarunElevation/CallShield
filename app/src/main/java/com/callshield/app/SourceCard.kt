@@ -41,7 +41,19 @@ fun SourceCard() {
                 color = Color.LightGray, fontSize = 12.sp
             )
             Spacer(Modifier.height(6.dp))
+            val rec = prefs.recommended()
+            if (opts.all { prefs.level(it.second) in 0..199 }) {
+                Text("All sources were silent. This phone may block call recording.",
+                    color = Color(0xFFFFB74D), fontSize = 12.sp)
+            }
             opts.forEach { (label, v) ->
+                val level = prefs.level(v)
+                val tag = when {
+                    level in 0..199 -> "  (Silent)"
+                    v == rec && level >= 200 -> "  (Recommended)"
+                    v == rec -> "  (Recommended to try)"
+                    else -> ""
+                }
                 Row(
                     Modifier.fillMaxWidth().clickable { sel = v; prefs.audioSource = v },
                     verticalAlignment = Alignment.CenterVertically
@@ -51,7 +63,7 @@ fun SourceCard() {
                         onClick = { sel = v; prefs.audioSource = v },
                         colors = RadioButtonDefaults.colors(selectedColor = QAccent)
                     )
-                    Text(label, color = Color.White, fontSize = 14.sp)
+                    Text(label + tag, color = if (v == rec) QAccent else Color.White, fontSize = 14.sp)
                 }
             }
         }
