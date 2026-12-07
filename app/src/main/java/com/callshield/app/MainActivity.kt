@@ -189,8 +189,12 @@ fun HomeScreen() {
     }
 
     Spacer(Modifier.height(18.dp))
+    var showGuide by remember { mutableStateOf(false) }
+    if (showGuide) ShizukuGuide { showGuide = false }
+    TextButton(onClick = { showGuide = true }) { Text("Two-way recording setup", color = Accent) }
     SwitchCard("Automatic Call Detection", "Detect incoming and outgoing calls.", autoDetect && granted) { on ->
         if (on) {
+            if (!ShizukuSetup.ready()) showGuide = true
             autoDetect = true
             prefs.isAutoDetectEnabled = true
             if (hasPerms(ctx)) { granted = true; startMonitor(ctx) } else launcher.launch(requiredPerms())
