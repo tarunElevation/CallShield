@@ -53,11 +53,11 @@ fun RecordingsTabs() {
         val found = root.listFiles()?.filter {
             it.isDirectory && it.name != "Calls" && (hasRecs(File(it, "Audio")) || hasRecs(File(it, "Video")))
         }?.map { it.name } ?: emptyList()
-        listOf("Calls") + found.sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
+        listOf("Calls", "Phone") + found.sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
     }
     var app by remember { mutableStateOf("Calls") }
     var kind by remember { mutableStateOf("Audio") }
-    val kinds = listOf("Audio", "Video").filter {
+    val kinds = if (app == "Phone") listOf("Audio") else listOf("Audio", "Video").filter {
         hasRecs(File(root, "$app/$it")) || (app == "Calls" && it == "Audio")
     }
     val k = if (kind in kinds) kind else kinds.first()
@@ -74,6 +74,6 @@ fun RecordingsTabs() {
                 }
             }
         }
-        key(app, k) { RecordingsList(app, k) }
+        if (app == "Phone") PhoneRecordings() else key(app, k) { RecordingsList(app, k) }
     }
 }
