@@ -91,7 +91,7 @@ fun PhoneRecordings() {
     Column {
         Row {
             Button(onClick = { pick.launch(null) }) { Text(if (tree == null) "Recording folder चुनें" else "Folder बदलें") }
-            TextButton(onClick = { version++ }) { Text("REFRESH") }
+            TextButton(onClick = { version++ }) { Text("🔄 REFRESH") }
         }
         if (tree != null) {
             OutlinedTextField(query, { query = it }, label = { Text("Search") },
@@ -106,14 +106,14 @@ fun PhoneRecordings() {
                         Text("${df.format(Date(r.time))} • ${r.size / 1024} KB")
                         Row {
                             TextButton(onClick = { if (playing == r.uri) stop() else play(r.uri) }) {
-                                Text(if (playing == r.uri) "STOP" else "PLAY")
+                                Text(if (playing == r.uri) "⏹️ STOP" else "▶️ PLAY")
                             }
                             TextButton(onClick = {
                                 val s = Intent(Intent.ACTION_SEND).setType("audio/*")
                                     .putExtra(Intent.EXTRA_STREAM, r.uri)
                                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 ctx.startActivity(Intent.createChooser(s, "Share recording"))
-                            }) { Text("SHARE") }
+                            }) { Text("📤 SHARE") }
                         }
                     }
                 }

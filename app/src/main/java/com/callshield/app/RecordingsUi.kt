@@ -73,7 +73,7 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
         singleLine = true, modifier = Modifier.fillMaxWidth())
     Row {
         FilterChip(selected = favOnly, onClick = { favOnly = !favOnly }, label = { Text("Favourites") })
-        TextButton(onClick = { version++ }) { Text("REFRESH") }
+        TextButton(onClick = { version++ }) { Text("🔄 REFRESH") }
     }
     if (list.isEmpty()) Text("No recordings found.")
     LazyColumn(Modifier.fillMaxSize()) {
@@ -88,14 +88,14 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
                     val note = j.optString("note")
                     if (note.isNotBlank()) Text("Note: $note")
                     Row {
-                        TextButton(onClick = { if (playing == f) stop() else play(f) }) { Text(if (playing == f) "STOP" else "PLAY") }
-                        TextButton(onClick = { Library.put(f, "fav", !fav); version++ }) { Text(if (fav) "UNSTAR" else "STAR") }
-                        TextButton(onClick = { Library.share(ctx, f) }) { Text("SHARE") }
+                        TextButton(onClick = { if (playing == f) stop() else play(f) }) { Text(if (playing == f) "⏹️ STOP" else "▶️ PLAY") }
+                        TextButton(onClick = { Library.put(f, "fav", !fav); version++ }) { Text(if (fav) "☆ UNSTAR" else "⭐ STAR") }
+                        TextButton(onClick = { Library.share(ctx, f) }) { Text("📤 SHARE") }
                     }
                     Row {
-                        TextButton(onClick = { editing = f to "title" }) { Text("RENAME") }
-                        TextButton(onClick = { editing = f to "note" }) { Text("NOTE") }
-                        TextButton(onClick = { deleting = f }) { Text("DELETE") }
+                        TextButton(onClick = { editing = f to "title" }) { Text("✏️ RENAME") }
+                        TextButton(onClick = { editing = f to "note" }) { Text("📝 NOTE") }
+                        TextButton(onClick = { deleting = f }) { Text("🗑️ DELETE") }
                     }
                     if (playing == f) {
                         Row {
@@ -119,16 +119,16 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
             onDismissRequest = { editing = null },
             title = { Text(if (key == "title") "Rename" else "Note") },
             text = { OutlinedTextField(text, { text = it }) },
-            confirmButton = { TextButton(onClick = { Library.put(f, key, text.trim()); editing = null; version++ }) { Text("SAVE") } },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text("CANCEL") } }
+            confirmButton = { TextButton(onClick = { Library.put(f, key, text.trim()); editing = null; version++ }) { Text("✅ SAVE") } },
+            dismissButton = { TextButton(onClick = { editing = null }) { Text("❌ CANCEL") } }
         )
     }
     deleting?.let { f ->
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete this recording?") },
-            confirmButton = { TextButton(onClick = { stop(); Library.delete(f); deleting = null; version++ }) { Text("DELETE") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("CANCEL") } }
+            confirmButton = { TextButton(onClick = { stop(); Library.delete(f); deleting = null; version++ }) { Text("🗑️ DELETE") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("❌ CANCEL") } }
         )
     }
 }
