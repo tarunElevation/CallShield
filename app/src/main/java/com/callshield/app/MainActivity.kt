@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -109,6 +110,10 @@ fun CallShieldApp() {
     var selected by remember { mutableIntStateOf(0) }
     var showSettings by remember { mutableStateOf(false) }
     BackHandler(enabled = showSettings) { showSettings = false }
+    val ctx0 = LocalContext.current
+    val sp0 = remember { ctx0.getSharedPreferences("CallShieldPrefs", Context.MODE_PRIVATE) }
+    var firstGuide by remember { mutableStateOf(!sp0.getBoolean("seen_guide", false)) }
+    if (firstGuide) ShizukuGuide { sp0.edit().putBoolean("seen_guide", true).apply(); firstGuide = false }
     MaterialTheme(colorScheme = darkColorScheme(background = Background, surface = CardColor, primary = Accent)) {
         Scaffold(
             containerColor = Background,
@@ -180,6 +185,8 @@ fun HomeScreen() {
     Text("Your Call Protection", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(8.dp))
     Text("Smart recording. Clear notifications. Total control.", color = Color.LightGray, fontSize = 14.sp)
+    Spacer(Modifier.height(16.dp))
+    TwoWayCard()
     Spacer(Modifier.height(28.dp))
 
     Card(
@@ -360,7 +367,7 @@ fun SettingsPanel() {
             beep = on
             prefs.isBeepEnabled = on
         }
-        TextButton(onClick = { showGuide = true }) { Text("🎙️ Two-way recording setup", color = Accent) }
+        TwoWayCard()
         SettingsScreen()
     }
 }
@@ -371,4 +378,34 @@ fun CallShieldTheme(content: @Composable () -> Unit) {
         colorScheme = darkColorScheme(background = Background, surface = CardColor, primary = Accent),
         content = content
     )
+}
+
+@Composable
+fun TwoWayCard() {
+    var info by remember { mutableStateOf(false) }
+    var guide by remember { mutableStateOf(false) }
+    if (guide) ShizukuGuide { guide = false }
+    if (info) AlertDialog(
+        onDismissRequest = { info = false },
+        title = { Text("Two-way recording setup", fontWeight = FontWeight.Bold) },
+        text = { Text("1. Play Store से Shizuku इंस्टॉल करें\n2. Developer options में Wireless debugging चालू करें\n3. Shizuku खोलें, Pairing करें, फिर Start दबाएँ\n4. CallShield में Shizuku की permission Allow करें\n5. Automatic Call Detection चालू रखें\n\nइसके बाद दोनों तरफ़ की आवाज़ रिकॉर्ड होगी।", fontWeight = FontWeight.Bold) },
+        confirmButton = { TextButton(onClick = { info = false; guide = true }) { Text("पूरी गाइड", color = Accent) } },
+        dismissButton = { TextButton(onClick = { info = false }) { Text("GOT IT", color = Accent) } },
+        containerColor = CardColor, titleContentColor = Color.White, textContentColor = Color.White
+    )
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Accent.copy(alpha = 0.14f)),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(2.dp, Accent),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { guide = true }
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("🎙️ Two-way recording setup", color = Color.White, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(4.dp))
+                Text("रिकॉर्डिंग नहीं हो रही? पहले यह करें", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "Info", tint = Accent) }
+        }
+    }
 }

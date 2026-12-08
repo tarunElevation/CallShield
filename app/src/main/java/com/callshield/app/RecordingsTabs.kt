@@ -44,13 +44,13 @@ private fun AppChip(name: String, sel: Boolean, onClick: () -> Unit) {
         val bmp = remember(name) { pk[name]?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null } } }
         val em = mapOf("Calls" to "📞", "Phone" to "📱", "WhatsApp" to "💬", "Telegram" to "✈️", "Instagram" to "📸")
         Box(
-            Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else (BR[name] ?: TCard)),
+            Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else (BR[name] ?: TCard)).border(if (sel) 3.dp else 0.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (bmp != null) Image(bmp, null, Modifier.size(36.dp).clip(CircleShape))
             else Text(em[name] ?: name.take(1), fontSize = 22.sp)
         }
-        Text(name, color = if (sel) TAccent else Color.LightGray, fontSize = 12.sp)
+        Text(name, color = if (sel) TAccent else Color.LightGray, fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
