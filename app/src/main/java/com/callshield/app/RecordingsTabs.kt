@@ -21,10 +21,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.foundation.border
 import java.io.File
 
 private val TAccent = Color(0xFF43D9A3)
 private val TCard = Color(0xFF151E2B)
+private val BR = mapOf("WhatsApp" to Color(0xFF25D366), "Telegram" to Color(0xFF229ED9), "Instagram" to Color(0xFFE1306C))
 private val order = listOf("WhatsApp", "Telegram", "Instagram")
 
 private fun hasRecs(d: File): Boolean =
@@ -41,7 +44,7 @@ private fun AppChip(name: String, sel: Boolean, onClick: () -> Unit) {
         val bmp = remember(name) { pk[name]?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null } } }
         val em = mapOf("Calls" to "📞", "Phone" to "📱", "WhatsApp" to "💬", "Telegram" to "✈️", "Instagram" to "📸")
         Box(
-            Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else TCard),
+            Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else (BR[name] ?: TCard)),
             contentAlignment = Alignment.Center
         ) {
             if (bmp != null) Image(bmp, null, Modifier.size(36.dp).clip(CircleShape))
@@ -72,11 +75,15 @@ fun RecordingsTabs() {
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             apps.forEach { a -> AppChip(a, a == app) { app = a } }
         }
-        Row {
+        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(TCard).padding(3.dp)) {
             kinds.forEach { x ->
-                TextButton(onClick = { kind = x }) {
-                    Text(x, color = if (x == k) TAccent else Color.LightGray,
-                        fontWeight = if (x == k) FontWeight.Bold else FontWeight.Normal)
+                Box(
+                    Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
+                        .background(if (x == k) TAccent else Color.Transparent)
+                        .clickable { kind = x }.padding(vertical = 9.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(x, color = if (x == k) Color.Black else Color.LightGray, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
             }
         }

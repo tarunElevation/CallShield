@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.io.File
 import java.text.SimpleDateFormat
@@ -88,8 +89,17 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
                 border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF263A52))
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    Text((if (fav) "★ " else "") + title, style = MaterialTheme.typography.titleMedium)
-                    Text("$date • ${f.length() / 1024} KB" + if (silent) " • Silent" else "")
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        FilledIconButton(
+                            onClick = { if (playing == f) stop() else play(f) },
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF43D9A3), contentColor = androidx.compose.ui.graphics.Color.Black)
+                        ) { Text(if (playing == f) "⏹" else "▶", fontSize = 18.sp) }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text((if (fav) "⭐ " else "") + title, style = MaterialTheme.typography.titleMedium)
+                            Text("$date • ${f.length() / 1024} KB" + if (silent) " • Silent" else "", fontSize = 12.sp, color = androidx.compose.ui.graphics.Color.LightGray)
+                        }
+                    }
                     val note = j.optString("note")
                     if (note.isNotBlank()) Text("Note: $note")
                     Row {
