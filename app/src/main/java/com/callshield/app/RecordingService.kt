@@ -27,6 +27,8 @@ import java.util.*
 @Suppress("DEPRECATION")
 class RecordingService : Service() {
     private var recorder: MediaRecorder? = null
+    private var szActive = false
+    private fun isRec() = recorder != null || szActive
     private var tm: TelephonyManager? = null
     private var registered = false
     private var modernCb: Any? = null
@@ -39,7 +41,7 @@ class RecordingService : Service() {
     private val poll = object : Runnable {
         override fun run() {
             try { recorder?.let { maxAmp = maxOf(maxAmp, it.maxAmplitude) } } catch (_: Exception) {}
-            if (recorder != null) handler.postDelayed(this, 500)
+            if (isRec()) handler.postDelayed(this, 500)
         }
     }
 
@@ -49,7 +51,7 @@ class RecordingService : Service() {
     private val watch = object : Runnable {
         override fun run() {
             val inComm = getSystemService(AudioManager::class.java).mode == AudioManager.MODE_IN_COMMUNICATION
-            if (!cellActive && inComm && recorder == null) startRecording(CallAccessibilityService.lastApp)
+            if (!cellActive && inComm && !isRec()) startRecording(CallAccessibilityService.lastApp)
             else if (voip != null && !inComm) stopRecording()
             handler.postDelayed(this, 1000)
         }
@@ -129,7 +131,7 @@ class RecordingService : Service() {
         when (state) {
             TelephonyManager.CALL_STATE_OFFHOOK -> {
                 if (voip != null) stopRecording()
-                if (recorder == null) startRecording()
+                if (!isRec()) startRecording()
             }
             TelephonyManager.CALL_STATE_IDLE -> if (voip == null) stopRecording()
         }
@@ -142,6 +144,28 @@ class RecordingService : Service() {
             val dir = (if (app == null) root else File(root, "$app/Audio")).apply { mkdirs() }
             val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val file = File(dir, "call_$ts.m4a")
+            val szBad = getSharedPreferences("CallShieldPrefs", android.content.Context.MODE_PRIVATE).getBoolean("sz_bad", false)
+            if (app == null && !szBad && ShizukuRec.ready()) {
+                var pfd: android.os.ParcelFileDescriptor? = null
+                var ok = false
+                try {
+                    pfd = android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_WRITE or android.os.ParcelFileDescriptor.MODE_CREATE or android.os.ParcelFileDescriptor.MODE_TRUNCATE)
+                    ok = ShizukuRec.start(pfd)
+                } catch (_: Throwable) {}
+                try { pfd?.close() } catch (_: Throwable) {}
+                if (ok) {
+                    szActive = true
+                    usedSrc = 4
+                    voip = null
+                    currentFile = file
+                    startWall = System.currentTimeMillis()
+                    startElapsed = SystemClock.elapsedRealtime()
+                    maxAmp = 0
+                    handler.postDelayed(poll, 500)
+                    updateNotification("Recording in progress (two-way)")
+                    return
+                }
+            }
             var made: MediaRecorder? = null
             for (src in listOf(PreferenceManager(this).audioSource, 6, 1, 7).distinct()) {
                 val m = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
@@ -177,19 +201,32 @@ class RecordingService : Service() {
     }
 
     private fun stopRecording() {
+        if (szActive) {
+            szActive = false
+            handler.removeCallbacks(poll)
+            maxAmp = maxOf(maxAmp, ShizukuRec.stop())
+            recorder = null
+            finishRec()
+            return
+        }
         val r = recorder ?: return
         handler.removeCallbacks(poll)
         try { maxAmp = maxOf(maxAmp, r.maxAmplitude) } catch (_: Exception) {}
         try { r.stop() } catch (_: Exception) {}
         try { r.release() } catch (_: Exception) {}
         recorder = null
+        finishRec()
+    }
+
+    private fun finishRec() {
         val app = voip
         voip = null
         val file = currentFile
         val start = startWall
         val dur = SystemClock.elapsedRealtime() - startElapsed
         val amp = maxAmp
-        if (dur > 8000) PreferenceManager(this).saveLevel(usedSrc, amp)
+        if (usedSrc == 4 && dur > 8000) getSharedPreferences("CallShieldPrefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("sz_bad", amp < 200).apply()
+        if (dur > 8000 && usedSrc != 4) PreferenceManager(this).saveLevel(usedSrc, amp)
         updateNotification("Listening for calls")
         if (file != null) {
             Thread {
