@@ -113,7 +113,7 @@ fun CallShieldApp() {
     val ctx0 = LocalContext.current
     val sp0 = remember { ctx0.getSharedPreferences("CallShieldPrefs", Context.MODE_PRIVATE) }
     var firstGuide by remember { mutableStateOf(!sp0.getBoolean("seen_guide", false)) }
-    if (firstGuide) ShizukuGuide { sp0.edit().putBoolean("seen_guide", true).apply(); firstGuide = false }
+    if (firstGuide) TwoWayGuide { sp0.edit().putBoolean("seen_guide", true).apply(); firstGuide = false }
     MaterialTheme(colorScheme = darkColorScheme(background = Background, surface = CardColor, primary = Accent)) {
         Scaffold(
             containerColor = Background,
@@ -211,7 +211,7 @@ fun HomeScreen() {
 
     Spacer(Modifier.height(18.dp))
     var showGuide by remember { mutableStateOf(false) }
-    if (showGuide) ShizukuGuide { showGuide = false }
+    if (showGuide) TwoWayGuide { showGuide = false }
     SwitchCard("Automatic Call Detection", "Detect incoming and outgoing calls.", autoDetect && granted) { on ->
         if (on) {
             if (!ShizukuSetup.ready()) showGuide = true
@@ -359,7 +359,7 @@ fun SettingsPanel() {
     val prefs = remember { PreferenceManager(ctx) }
     var beep by remember { mutableStateOf(prefs.isBeepEnabled) }
     var showGuide by remember { mutableStateOf(false) }
-    if (showGuide) ShizukuGuide { showGuide = false }
+    if (showGuide) TwoWayGuide { showGuide = false }
     Column {
         Text("⚙️ Settings", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
@@ -384,7 +384,7 @@ fun CallShieldTheme(content: @Composable () -> Unit) {
 fun TwoWayCard() {
     var info by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
-    if (guide) ShizukuGuide { guide = false }
+    if (guide) TwoWayGuide { guide = false }
     if (info) AlertDialog(
         onDismissRequest = { info = false },
         title = { Text("Two-way recording setup", fontWeight = FontWeight.Bold) },
