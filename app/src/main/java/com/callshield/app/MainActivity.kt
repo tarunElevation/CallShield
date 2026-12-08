@@ -174,6 +174,7 @@ fun HomeScreen() {
 
     LaunchedEffect(Unit) {
         if (granted && autoDetect) startMonitor(ctx)
+        while (true) { ShizukuRec.bind(ctx); kotlinx.coroutines.delay(3000) }
     }
 
     val (status, detail) = when {
