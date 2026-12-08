@@ -28,7 +28,7 @@ fun ToolsCard() {
     val mb = remember { Library.all(ctx).sumOf { it.length() } / 1048576.0 }
 
     SwitchCard("App lock", "Use fingerprint or screen lock.", lock) { lock = it; prefs.appLock = it }
-    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF151E2B)), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF43D9A3))) {
         Column(Modifier.padding(16.dp)) {
             Text("Auto delete (favourites are kept)")
             Row {
