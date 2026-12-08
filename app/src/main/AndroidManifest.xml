@@ -14,7 +14,7 @@
     
     <uses-permission android:name="moe.shizuku.manager.permission.API" />
 
-    <queries>
+    <queries><package android:name="com.whatsapp"/><package android:name="org.telegram.messenger"/><package android:name="com.instagram.android"/>
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
 

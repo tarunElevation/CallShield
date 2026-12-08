@@ -39,7 +39,7 @@ fun SettingsScreen() {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = SCard),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF43D9A3))
     ) {
         Column(Modifier.padding(16.dp)) {
             Text("Call audio access", color = Color.White, fontWeight = FontWeight.SemiBold)

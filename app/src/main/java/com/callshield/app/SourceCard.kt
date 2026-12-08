@@ -31,7 +31,7 @@ fun SourceCard() {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = QCard),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF43D9A3))
     ) {
         Column(Modifier.padding(16.dp)) {
             Text("Recording source", color = Color.White, fontWeight = FontWeight.SemiBold)
