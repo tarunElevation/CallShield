@@ -64,6 +64,11 @@ private fun Step(icon: String, title: String, sub: String) {
 @Composable
 fun TwoWayGuide(onClose: () -> Unit) {
     val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); tick++ } }
+    val installed = remember(tick) { ShizukuSetup.installed(ctx) }
+    val running = remember(tick) { ShizukuSetup.running() }
+    val ready = remember(tick) { ShizukuSetup.ready() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(
             colors = CardDefaults.cardColors(containerColor = Color(0xFF0B1018)),
@@ -86,6 +91,11 @@ fun TwoWayGuide(onClose: () -> Unit) {
                         modifier = Modifier.padding(12.dp)
                     )
                 }
+                Spacer(Modifier.height(10.dp))
+                Text("Shizuku: " + (if (installed) "✅ installed" else "❌ not installed") + "  " + (if (running) "✅ running" else "❌ not running") + "  " + (if (ready) "✅ allowed" else "❌ not allowed"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (running && !ready) GBtn("✅ CallShield को Allow करें") { ShizukuSetup.allow() }
+                Spacer(Modifier.height(6.dp))
+                Text("ℹ️ Shizuku से दोनों तरफ़ की रिकॉर्डिंग अगले अपडेट में आएगी। तब तक स्पीकर ऑन रखें या Phone टैब इस्तेमाल करें।", color = Color(0xFFFFB74D), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.height(IntrinsicSize.Min)) {
                     Column(Modifier.weight(1f)) {

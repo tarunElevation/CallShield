@@ -22,6 +22,7 @@ object ShizukuSetup {
     fun ready() = try {
         running() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (_: Exception) { false }
+    fun allow() { try { Shizuku.requestPermission(7) } catch (_: Exception) {} }
     fun installed(c: Context) = c.packageManager.getLaunchIntentForPackage(PKG) != null
 }
 

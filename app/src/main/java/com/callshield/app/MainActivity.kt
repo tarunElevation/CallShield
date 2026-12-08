@@ -388,7 +388,7 @@ fun TwoWayCard() {
     if (info) AlertDialog(
         onDismissRequest = { info = false },
         title = { Text("Two-way recording setup", fontWeight = FontWeight.Bold) },
-        text = { Text("1. Play Store से Shizuku इंस्टॉल करें\n2. Developer options में Wireless debugging चालू करें\n3. Shizuku खोलें, Pairing करें, फिर Start दबाएँ\n4. CallShield में Shizuku की permission Allow करें\n5. Automatic Call Detection चालू रखें\n\nइसके बाद दोनों तरफ़ की आवाज़ रिकॉर्ड होगी।", fontWeight = FontWeight.Bold) },
+        text = { Text("1. Play Store से Shizuku इंस्टॉल करें\n2. Developer options में Wireless debugging चालू करें\n3. Shizuku खोलें, Pairing करें, फिर Start दबाएँ\n4. CallShield में Shizuku की permission Allow करें\n5. Automatic Call Detection चालू रखें\n\nध्यान: Shizuku से दोनों तरफ़ की रिकॉर्डिंग अगले अपडेट में आएगी। तब तक स्पीकर ऑन रखें या Phone टैब इस्तेमाल करें।", fontWeight = FontWeight.Bold) },
         confirmButton = { TextButton(onClick = { info = false; guide = true }) { Text("पूरी गाइड", color = Accent) } },
         dismissButton = { TextButton(onClick = { info = false }) { Text("GOT IT", color = Accent) } },
         containerColor = CardColor, titleContentColor = Color.White, textContentColor = Color.White
