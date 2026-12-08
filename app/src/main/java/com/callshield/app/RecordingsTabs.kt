@@ -71,7 +71,26 @@ fun RecordingsTabs() {
     }
     val k = if (kind in kinds) kind else (kinds.firstOrNull() ?: "Audio")
 
+    val silentLatest = remember {
+        Library.root(ctx).listFiles { f -> f.extension == "m4a" || f.extension == "mp4" }
+            ?.maxByOrNull { it.name }?.let { Library.meta(it).optInt("maxAmp", -1) in 0..199 } == true
+    }
     Column {
+        if (silentLatest && app != "Phone") Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0x33FFB74D)),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFB74D)),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+        ) {
+            Column(Modifier.padding(12.dp)) {
+                Text("⚠️ इस फ़ोन में माइक कॉल की आवाज़ नहीं पकड़ रहा।", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("फ़ोन की अपनी रिकॉर्डिंग दिखाने के लिए Phone टैब चालू करें।", color = Color.LightGray, fontSize = 12.sp)
+                Button(
+                    onClick = { app = "Phone" },
+                    colors = ButtonDefaults.buttonColors(containerColor = TAccent, contentColor = Color.Black)
+                ) { Text("📱 Phone टैब चालू करें", fontWeight = FontWeight.Bold) }
+            }
+        }
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             apps.forEach { a -> AppChip(a, a == app) { app = a } }
         }
