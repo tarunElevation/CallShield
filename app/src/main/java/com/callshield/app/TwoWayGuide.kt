@@ -148,9 +148,11 @@ fun TwoWayGuide(onClose: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 Text("SETUP STEPS", color = GAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(4.dp))
-                StepCard("1", "About phone", "Build number 7 बार दबाएँ / Tap Build number 7 times", "ℹ️ About phone खोलें") {
-                    go(ctx, listOf(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)))
-                }
+                Text(
+                    "आसान भाषा में: फ़ोन की Settings → About phone में जाएँ और Build number पर 7 बार टैप करें। इससे Developer options खुल जाएगा। उसमें Wireless debugging चालू करें और ADB से जोड़ें (pair करें)। फिर Shizuku चालू करने पर CallShield दोनों तरफ़ की आवाज़ रिकॉर्ड कर पाएगा।",
+                    color = Color.LightGray, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp)
+                )
+                StepCard("1", "About phone", "Settings → About phone → Build number 7 बार टैप / tap 7 times")
                 StepCard("2", "Developer options", "Wireless debugging चालू करें / Turn on Wireless debugging", "🛠️ Developer options खोलें") {
                     go(ctx, listOf(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Intent(Settings.ACTION_SETTINGS)))
                 }
