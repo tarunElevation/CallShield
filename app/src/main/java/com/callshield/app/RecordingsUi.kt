@@ -150,6 +150,7 @@ fun RecordingsList(app: String = "Calls", kind: String = "Audio") {
                     if (note.isNotBlank()) Text("Note: $note", modifier = Modifier.padding(top = 6.dp))
                     if (isP) {
                         val dur = mp[0]?.duration ?: 0
+                        Waveform()
                         Slider(
                             value = pos.toFloat().coerceIn(0f, maxOf(1, dur).toFloat()),
                             onValueChange = { pos = it.toInt(); mp[0]?.seekTo(it.toInt()) },

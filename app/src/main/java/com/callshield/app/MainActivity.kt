@@ -131,7 +131,7 @@ fun CallShieldApp() {
                             icon = { Icon(item.second, contentDescription = item.first) },
                             label = { Text(item.first) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = Accent.copy(alpha = 0.2f),
+                                indicatorColor = Accent.copy(alpha = 0.45f),
                                 selectedIconColor = Accent, selectedTextColor = Accent,
                                 unselectedIconColor = Color.Gray, unselectedTextColor = Color.Gray)
                         )
