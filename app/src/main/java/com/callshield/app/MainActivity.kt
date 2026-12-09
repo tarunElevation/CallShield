@@ -122,7 +122,7 @@ fun CallShieldApp() {
                     val items = listOf(
                         "Home" to Icons.Default.Home,
                         "Recordings" to Icons.Default.Mic,
-                        "About" to Icons.Default.Info
+                        "Settings" to Icons.Default.Settings
                     )
                     items.forEachIndexed { index, item ->
                         NavigationBarItem(
@@ -143,15 +143,12 @@ fun CallShieldApp() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("CALLSHIELD", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { showSettings = !showSettings }) {
-                        Icon(Icons.Default.Settings, "Settings", tint = if (showSettings) Accent else Color.White)
-                    }
                 }
                 Spacer(Modifier.height(24.dp))
-                if (showSettings) SettingsPanel() else when (selected) {
+                when (selected) {
                     0 -> Column(Modifier.verticalScroll(rememberScrollState())) { HomeScreen() }
                     1 -> RecordingsTabs()
-                    2 -> InfoScreen("About CallShield", "Created by Tarun Chauhan")
+                    2 -> SettingsPanel()
                 }
             }
         }
