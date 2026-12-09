@@ -106,6 +106,7 @@ fun RecordingsTabs() {
                 }
             }
         }
+        AdBanner()
         if (app == "Phone") PhoneRecordings() else key(app, k) { RecordingsList(app, k) }
     }
 }
