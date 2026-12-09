@@ -61,5 +61,6 @@ fun SettingsScreen() {
             }
         }
     }
-}
+    AboutCard()
+  }
 }
