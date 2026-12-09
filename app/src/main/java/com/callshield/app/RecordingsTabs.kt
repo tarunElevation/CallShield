@@ -47,8 +47,8 @@ private fun AppChip(name: String, sel: Boolean, onClick: () -> Unit) {
             Modifier.size(52.dp).clip(CircleShape).background(if (sel) TAccent else (BR[name] ?: TCard)).border(if (sel) 3.dp else 0.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            if (bmp != null) Image(bmp, null, Modifier.size(36.dp).clip(CircleShape))
-            else Text(em[name] ?: name.take(1), fontSize = 22.sp)
+            if (bmp != null) Image(bmp, null, Modifier.size(46.dp).clip(CircleShape))
+            else if (name == "Calls") Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(28.dp)) else Text(em[name] ?: name.take(1), fontSize = 22.sp)
         }
         Text(name, color = if (sel) TAccent else Color.LightGray, fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
     }
@@ -62,12 +62,12 @@ fun RecordingsTabs() {
         val found = root.listFiles()?.filter {
             it.isDirectory && it.name != "Calls" && (hasRecs(File(it, "Audio")) || hasRecs(File(it, "Video")))
         }?.map { it.name } ?: emptyList()
-        listOf("Calls", "Phone") + (order + found).distinct().sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
+        listOf("Calls") + (order + found).distinct().sortedBy { n -> order.indexOf(n).let { if (it < 0) 99 else it } }
     }
     var app by remember { mutableStateOf("Calls") }
     var kind by remember { mutableStateOf("Audio") }
     val kinds = if (app == "Phone") listOf("Audio") else listOf("Audio", "Video").filter {
-        hasRecs(File(root, "$app/$it")) || (app == "Calls" && it == "Audio")
+        true
     }
     val k = if (kind in kinds) kind else (kinds.firstOrNull() ?: "Audio")
 
