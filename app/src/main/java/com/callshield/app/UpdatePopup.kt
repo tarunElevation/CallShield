@@ -15,6 +15,7 @@ fun UpdatePopup() {
     var url by remember { mutableStateOf<String?>(null) }
     var title by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("Install it now?") }
+    var busy by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         if (prefs.isUpdatesEnabled) {
@@ -30,9 +31,12 @@ fun UpdatePopup() {
             title = { Text(title) },
             text = { UpdateProgress(msg) },
             confirmButton = {
-                TextButton(onClick = { scope.launch { ApkUpdater.install(ctx, link) { msg = it } } }) { Text("UPDATE") }
+                if (!busy) TextButton(onClick = {
+                    busy = true
+                    scope.launch { ApkUpdater.install(ctx, link) { msg = it } }
+                }) { Text("UPDATE") }
             },
-            dismissButton = { TextButton(onClick = { url = null }) { Text("LATER") } }
+            dismissButton = { TextButton(onClick = { url = null; busy = false }) { Text("LATER") } }
         )
     }
 }
