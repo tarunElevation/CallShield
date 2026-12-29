@@ -87,10 +87,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun requiredPerms(): Array<String> {
-    val l = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
+private fun requiredPerms(): Array<String> =
+    arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE)
+
+private fun permissionRequestList(): Array<String> {
+    val l = requiredPerms().toMutableList()
+    // These improve notifications and recording labels, but must not block call detection.
+    l.add(Manifest.permission.READ_CALL_LOG)
     if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS)
-    return l.toTypedArray()
+    return l.distinct().toTypedArray()
 }
 
 private fun hasPerms(ctx: Context) = requiredPerms().all {
@@ -164,9 +169,14 @@ fun HomeScreen() {
     var granted by remember { mutableStateOf(hasPerms(ctx)) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        // RECORD_AUDIO + READ_PHONE_STATE are essential. Call-log and notification
+        // access are optional and must not disable the recording monitor.
         granted = hasPerms(ctx)
         if (granted && autoDetect) startMonitor(ctx)
-        if (!granted) { autoDetect = false; prefs.isAutoDetectEnabled = false }
+        if (!granted) {
+            autoDetect = false
+            prefs.isAutoDetectEnabled = false
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -215,7 +225,7 @@ fun HomeScreen() {
             if (!ShizukuSetup.ready()) showGuide = true
             autoDetect = true
             prefs.isAutoDetectEnabled = true
-            if (hasPerms(ctx)) { granted = true; startMonitor(ctx) } else launcher.launch(requiredPerms())
+            if (hasPerms(ctx)) { granted = true; startMonitor(ctx) } else launcher.launch(permissionRequestList())
         } else {
             autoDetect = false
             prefs.isAutoDetectEnabled = false
