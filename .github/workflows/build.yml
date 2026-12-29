@@ -3,6 +3,8 @@ name: CallShield Automatic APK Build
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +34,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare signing key
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/callshield.jks"
@@ -53,6 +56,7 @@ jobs:
           retention-days: 30
 
       - name: Publish Release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
