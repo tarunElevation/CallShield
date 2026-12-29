@@ -141,7 +141,14 @@ class RecordingService : Service() {
         if (PreferenceManager(this).isBeepEnabled) BeepPlayer.play(this)
         try {
             val root = File(getExternalFilesDir(null), "recordings")
-            val dir = (if (app == null) root else File(root, "$app/Audio")).apply { mkdirs() }
+            // Cellular recordings use the root directory too; create it before
+            // opening the output file or every recorder backend fails with ENOENT.
+            if (!root.exists() && !root.mkdirs()) {
+                throw IllegalStateException("Cannot create recordings folder")
+            }
+            val dir = if (app == null) root else File(root, "$app/Audio").apply {
+                if (!exists() && !mkdirs()) throw IllegalStateException("Cannot create app recordings folder")
+            }
             val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val file = File(dir, "call_$ts.m4a")
             val szBad = getSharedPreferences("CallShieldPrefs", android.content.Context.MODE_PRIVATE).getBoolean("sz_bad", false)
